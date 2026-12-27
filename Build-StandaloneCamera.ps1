@@ -24,6 +24,8 @@ if ($InfiniteHeaven -and $SubjectiveCameraProbe) {
 $gameVersion = (Get-Item -LiteralPath (Join-Path $GamePath 'mgsvtpp.exe')).VersionInfo.FileVersion
 if ($gameVersion -ne '1.0.15.4') { throw "This port targets MGSV 1.0.15.4. Found $gameVersion." }
 $makeBite = Get-Item -LiteralPath (Join-Path $SnakeBitePath 'makebite.exe')
+$buildDir = Join-Path $PSScriptRoot 'builds'
+[void][IO.Directory]::CreateDirectory($buildDir)
 $utf8 = [Text.UTF8Encoding]::new($false)
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -281,9 +283,9 @@ $scriptFile = Join-Path $inputDirectory $scriptPath
 $expectedEntries = 2
 if ($InfiniteHeaven) {
     $pluginName = 'FoxGlass.dll'
-    $pluginFile = Join-Path $PSScriptRoot $pluginName
+    $pluginFile = Join-Path $buildDir $pluginName
     if (!(Test-Path -LiteralPath $pluginFile -PathType Leaf)) {
-        throw "Missing $pluginName. Run Build-WeaponVisibility.ps1 before packaging the Infinite Heaven edition."
+        throw "Missing $pluginFile. Run Build-WeaponVisibility.ps1 before packaging the Infinite Heaven edition."
     }
     $pluginTarget = "/plugins/$pluginName"
     $pluginPath = "GameDir$pluginTarget"
@@ -356,6 +358,6 @@ try {
     }
 } finally { $zip.Dispose() }
 
-$output = Join-Path $PSScriptRoot "$outputStem-v$PackageVersion.mgsv"
+$output = Join-Path $buildDir "$outputStem-v$PackageVersion.mgsv"
 [IO.File]::Copy($package, $output, $true)
 Get-Item -LiteralPath $output

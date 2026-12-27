@@ -4,7 +4,9 @@ $tools = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Compo
 if (!$tools) { throw 'MSVC x64 Build Tools were not found.' }
 $setup = Join-Path $tools 'VC\Auxiliary\Build\vcvars64.bat'
 $source = Join-Path $PSScriptRoot 'WeaponVisibility.cpp'
-$output = Join-Path $PSScriptRoot 'FoxGlass.dll'
+$buildDir = Join-Path $PSScriptRoot 'builds'
+[void][IO.Directory]::CreateDirectory($buildDir)
+$output = Join-Path $buildDir 'FoxGlass.dll'
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('mgsv-visibility-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($stage)
 $batch = Join-Path $stage 'compile.cmd'
